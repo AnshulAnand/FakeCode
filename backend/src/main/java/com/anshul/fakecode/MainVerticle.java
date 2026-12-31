@@ -1,5 +1,9 @@
 package com.anshul.fakecode;
 
+import com.anshul.fakecode.handlers.ProblemHandler;
+import com.anshul.fakecode.repositories.ProblemRepository;
+import com.anshul.fakecode.routes.ProblemRoutes;
+import com.anshul.fakecode.services.ProblemService;
 import io.vertx.core.Future;
 import io.vertx.core.VerticleBase;
 import io.vertx.core.http.HttpServer;
@@ -29,6 +33,12 @@ public class MainVerticle extends VerticleBase {
                     .putHeader("Content-Type", "application/json")
                     .end(body.encode());
         });
+
+        ProblemRepository repository = new ProblemRepository();
+        ProblemService service = new ProblemService(repository);
+        ProblemHandler handler = new ProblemHandler(service);
+        ProblemRoutes routes = new ProblemRoutes(handler);
+        routes.register(router);
 
         HttpServer server = vertx.createHttpServer();
         server.requestHandler(router);
