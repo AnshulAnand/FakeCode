@@ -1,6 +1,8 @@
 package com.anshul.fakecode.handlers;
 
 import com.anshul.fakecode.models.ProblemSummary;
+import com.anshul.fakecode.models.Problem;
+import com.anshul.fakecode.models.Example;
 import com.anshul.fakecode.services.ProblemService;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
@@ -22,6 +24,42 @@ public class ProblemHandler {
         service.getAllProblems()
                 .map(ProblemHandler::toResponse)
                 .compose(ctx::json)
+                .onFailure(ctx::fail);
+    }
+
+    public void getProblemBySlug(RoutingContext ctx) {
+        String slug = ctx.pathParam("slug");
+
+        service.getProblemBySlug(slug)
+                .compose(res -> {
+                    if (res.isEmpty()) {
+                        ctx.response().setStatusCode(404);
+                        return ctx.json(new JsonObject().put("message", "Problem not found"));
+                    }
+
+                    Problem problem = res.get();
+                    ProblemSummary summary = problem.summary();
+
+                    JsonArray examples = new JsonArray();
+                    for (Example example : problem.examples()) {
+                        examples.add(new JsonObject()
+                                .put("input", example.input())
+                                .put("output", example.output())
+                                .put("explanation", example.explanation()));
+                    }
+
+                    JsonObject body = new JsonObject()
+                            .put("id", summary.id())
+                            .put("title", summary.title())
+                            .put("slug", summary.slug())
+                            .put("difficulty", summary.difficulty().name())
+                            .put("tags", new JsonArray(summary.tags()))
+                            .put("description", problem.description())
+                            .put("constraints", new JsonArray(problem.constraints()))
+                            .put("examples", examples);
+
+                    return ctx.json(body);
+                })
                 .onFailure(ctx::fail);
     }
 

@@ -12,5 +12,6 @@ public class ProblemRoutes {
 
     public void register(Router router) {
         router.get("/api/problems").handler(handler::getAllProblems);
+        router.get("/api/problems/:slug").handler(handler::getProblemBySlug);
     }
 }
